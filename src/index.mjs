@@ -45,7 +45,7 @@ app.get('/api/students/:id', (req, res) => {
     res.status(200).json(student);
 });
 
-// POST new student
+// POST new student function
 app.post('/api/students', (req, res) => {
 
     const { username, course, module } = req.body;
@@ -66,7 +66,7 @@ app.post('/api/students', (req, res) => {
     res.status(201).json(newStudent);
 });
 
-// PATCH update student
+// PATCH update student function
 app.patch('/api/students/:id', (req, res) => {
 
     const parsedInt = parseInt(req.params.id);
@@ -86,7 +86,30 @@ app.patch('/api/students/:id', (req, res) => {
     res.status(200).json(student);
 });
 
+//delete student function
+app.delete('/api/students/:id', (req, res) => {
+
+    const parsedInt = parseInt(req.params.id);
+
+    const studentIndex = mockStudents.findIndex(s => s.id === parsedInt);
+
+    if (studentIndex === -1) {
+        return res.status(404).json({ error: "Student not found" });
+    }
+
+    const deletedStudent = mockStudents.splice(studentIndex, 1);
+
+    res.status(200).json({
+        message: "Student deleted successfully",
+        student: deletedStudent[0]
+    });
+
+});
+
 // Start server
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
 });
+
+//i think I got all of the functions working. 
+//
