@@ -1,62 +1,92 @@
 import express from 'express';
 import dotenv from 'dotenv';
 
-dotenv.config(); 
-const app = express(); 
-const PORT = process.env.PORT || 3000; 
+dotenv.config();
+const app = express();
+const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => { 
-    console.log(`Server is running on port ${PORT}`); 
-});
+app.use(express.json());
 
+const mockStudents = [
+ { id: 1, username: "jburns", course: "information technology", module: "A001" },
+ { id: 2, username: "rsmith", course: "political sciences", module: "C001" },
+ { id: 3, username: "brown", course: "business administration", module: "D001" },
+ { id: 4, username: "sjane", course: "information technology", module: "A001" },
+ { id: 5, username: "miller", course: "education", module: "F003" },
+ { id: 6, username: "afoxy", course: "mechatronics", module: "E002" },
+ { id: 7, username: "pmcdonald", course: "architecture", module: "B101" },
+ { id: 8, username: "sfraser", course: "art", module: "A611" }
+];
+
+// Root route
 app.get('/', (req, res) => {
-    res.status(200).json({message: "hey!This is a test message."});
+    res.status(200).json({ message: "hey! This is a test message." });
 });
 
-app.get('/api/users',(req, res) => {
-    const user = [
-    { id: 1, name: 'Alice'},
-    { id: 2, name: 'Bob'},
-    { id: 3, name: 'Charlie'}
-];
-res.status(200).json(user);
+// Get all students
+app.get('/api/students', (req, res) => {
+    res.status(200).json(mockStudents);
 });
 
-app.get('/api/product',(req, res) => {
-    const product = [
-    { id: 1, name: 'Laptop', price: 999.99},
-    { id: 2, name: 'Mouse', price: 29.99},
-    { id: 3, name: 'Keyboard', price: 79.99}
-];
-res.status(200).json(product);
+// Get student by ID
+app.get('/api/students/:id', (req, res) => {
+    const parsedStudent = parseInt(req.params.id);
+
+    if (isNaN(parsedStudent)) {
+        return res.status(400).json({ error: "Invalid student ID" });
+    }
+
+    const student = mockStudents.find(s => s.id === parsedStudent);
+
+    if (!student) {
+        return res.status(404).json({ error: "Student not found" });
+    }
+
+    res.status(200).json(student);
 });
 
-app.get("api/users/:id",(req, res) => {
-    const parsedUser = parseInt(req.params.id);
-    
-    if (isNaN(parsedUser)){
-        return response.status(400).json({error:"Invalid user ID"});
-    }
-    const findUser = mockUser.find(user => user.id ==parsedUser);
-    if(!findUser){
-        return response.status(404).json({error:"User not found"});
+// POST new student
+app.post('/api/students', (req, res) => {
 
+    const { username, course, module } = req.body;
+
+    if (!username || !course || !module) {
+        return res.status(400).json({ error: "All fields are required" });
     }
 
-    response.status(200).json(findUser);
+    const newStudent = {
+        id: mockStudents.length + 1,
+        username,
+        course,
+        module
+    };
+
+    mockStudents.push(newStudent);
+
+    res.status(201).json(newStudent);
 });
 
-app.get("api/products/:id",(req, res) => {
-    const parsedProduct = parseInt(req.params.id);
-    
-    if (isNaN(parsedProduct)){
-        return response.status(400).json({error:"Invalid product ID"});
-    }
-    const findProduct = mockProduct.find(product => product.id ==parsedProduct);
-    if(!findProduct){
-        return response.status(404).json({error:"Product not found"});
+// PATCH update student
+app.patch('/api/students/:id', (req, res) => {
 
+    const parsedInt = parseInt(req.params.id);
+
+    const student = mockStudents.find(s => s.id === parsedInt);
+
+    if (!student) {
+        return res.status(404).json({ error: "Student not found" });
     }
 
-    response.status(200).json(findProduct);
+    const { username, course, module } = req.body;
+
+    if (username) student.username = username;
+    if (course) student.course = course;
+    if (module) student.module = module;
+
+    res.status(200).json(student);
+});
+
+// Start server
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
 });
